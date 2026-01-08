@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>Household Tasks</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --success: #10b981;
+            --success-light: #d1fae5;
+            --warning: #f59e0b;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --mine: #dbeafe;
+            --mine-border: #3b82f6;
+            --partner: #fce7f3;
+            --partner-border: #ec4899;
+            --unclaimed: #ffffff;
+            --unclaimed-border: #e5e7eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 100px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .user-greeting {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .user-greeting button {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            margin-left: 8px;
+            transition: all 0.2s;
+        }
+
+        .user-greeting button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: white;
+            opacity: 0.9;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.mine {
+            background: var(--mine);
+            border: 2px solid var(--mine-border);
+        }
+
+        .legend-dot.partner {
+            background: var(--partner);
+            border: 2px solid var(--partner-border);
+        }
+
+        .legend-dot.unclaimed {
+            background: var(--unclaimed);
+            border: 2px solid var(--unclaimed-border);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .task-card {
+            background: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            border-left: 4px solid var(--unclaimed-border);
+            transition: all 0.3s ease;
+        }
+
+        .task-card.mine {
+            background: var(--mine);
+            border-left-color: var(--mine-border);
+        }
+
+        .task-card.partner {
+            background: var(--partner);
+            border-left-color: var(--partner-border);
+        }
+
+        .task-card.done {
+            opacity: 0.6;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-icon {
+            font-size: 24px;
+            margin-right: 12px;
+        }
+
+        .task-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gray-800);
+            display: flex;
+            align-items: center;
+        }
+
+        .task-status {
+            font-size: 13px;
+            color: var(--gray-500);
+            margin-top: 4px;
+            margin-left: 36px;
+        }
+
+        .task-status.claimed {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        .task-status.done {
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            margin-left: 36px;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-claim {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-claim:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-claim:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+        }
+
+        .btn-done {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-done:hover {
+            background: #059669;
+        }
+
+        .btn-done:disabled {
+            background: var(--gray-300);
+            cursor: not-allowed;
+        }
+
+        .btn-reset {
+            background: var(--gray-200);
+            color: var(--gray-600);
+        }
+
+        .btn-reset:hover {
+            background: var(--gray-300);
+        }
+
+        .done-badge {
+            background: var(--success-light);
+            color: var(--success);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 340px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            color: var(--gray-800);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .modal input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .modal input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-actions .btn {
+            padding: 14px;
+        }
+
+        .btn-cancel {
+            background: var(--gray-100);
+            color: var(--gray-600);
+        }
+
+        .btn-confirm {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Reset All Button */
+        .reset-all-container {
+            margin-top: 24px;
+            text-align: center;
+        }
+
+        .btn-reset-all {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-reset-all:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .task-card {
+            animation: slideIn 0.3s ease forwards;
+        }
+
+        /* Safe area for iPhone */
+        @supports (padding-bottom: env(safe-area-inset-bottom)) {
+            body {
+                padding-bottom: calc(100px + env(safe-area-inset-bottom));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Our Tasks</h1>
+            <div class="user-greeting" id="userGreeting">
+                <span id="greetingText">Welcome!</span>
+                <button onclick="changeName()">Change Name</button>
+            </div>
+        </header>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot mine"></div>
+                <span>Your tasks</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot partner"></div>
+                <span>Partner's tasks</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot unclaimed"></div>
+                <span>Unclaimed</span>
+            </div>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+
+        <div class="reset-all-container">
+            <button class="btn-reset-all" onclick="resetAllTasks()">Reset All Tasks</button>
+        </div>
+    </div>
+
+    <!-- Name Modal -->
+    <div class="modal-overlay" id="nameModal">
+        <div class="modal">
+            <h2>What's your name?</h2>
+            <input type="text" id="nameInput" placeholder="Enter your name" autocomplete="off">
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-confirm" onclick="saveName()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default tasks
+        const defaultTasks = [
+            { id: 1, name: 'Dishes', icon: '🍽️', claimedBy: null, done: false },
+            { id: 2, name: 'Laundry', icon: '👕', claimedBy: null, done: false },
+            { id: 3, name: 'Vacuum', icon: '🧹', claimedBy: null, done: false },
+            { id: 4, name: 'Groceries', icon: '🛒', claimedBy: null, done: false },
+            { id: 5, name: 'Trash', icon: '🗑️', claimedBy: null, done: false },
+            { id: 6, name: 'Clean Bathroom', icon: '🚿', claimedBy: null, done: false }
+        ];
+
+        // State
+        let currentUser = localStorage.getItem('householdTasksUser') || null;
+        let tasks = JSON.parse(localStorage.getItem('householdTasks')) || [...defaultTasks];
+        let pendingClaimTaskId = null;
+
+        // Initialize
+        function init() {
+            if (!currentUser) {
+                showModal();
+            } else {
+                updateGreeting();
+            }
+            renderTasks();
+        }
+
+        // Modal functions
+        function showModal() {
+            document.getElementById('nameModal').classList.add('active');
+            document.getElementById('nameInput').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('nameModal').classList.remove('active');
+            document.getElementById('nameInput').value = '';
+            pendingClaimTaskId = null;
+        }
+
+        function saveName() {
+            const name = document.getElementById('nameInput').value.trim();
+            if (name) {
+                currentUser = name;
+                localStorage.setItem('householdTasksUser', name);
+                updateGreeting();
+                closeModal();
+
+                if (pendingClaimTaskId !== null) {
+                    claimTask(pendingClaimTaskId);
+                    pendingClaimTaskId = null;
+                }
+
+                renderTasks();
+            }
+        }
+
+        function changeName() {
+            showModal();
+            document.getElementById('nameInput').value = currentUser || '';
+        }
+
+        function updateGreeting() {
+            document.getElementById('greetingText').textContent = `Hi, ${currentUser}!`;
+        }
+
+        // Task functions
+        function claimTask(taskId) {
+            if (!currentUser) {
+                pendingClaimTaskId = taskId;
+                showModal();
+                return;
+            }
+
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.claimedBy = currentUser;
+                task.done = false;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function markDone(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.done = true;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function resetTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (task) {
+                task.claimedBy = null;
+                task.done = false;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function resetAllTasks() {
+            if (confirm('Reset all tasks? This will unclaim and unmark all tasks.')) {
+                tasks = tasks.map(task => ({
+                    ...task,
+                    claimedBy: null,
+                    done: false
+                }));
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function saveTasks() {
+            localStorage.setItem('householdTasks', JSON.stringify(tasks));
+        }
+
+        function getTaskClass(task) {
+            if (!task.claimedBy) return '';
+            if (task.claimedBy === currentUser) return 'mine';
+            return 'partner';
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('taskList');
+            container.innerHTML = tasks.map((task, index) => {
+                const taskClass = getTaskClass(task);
+                const doneClass = task.done ? 'done' : '';
+
+                let statusText = 'Unclaimed';
+                let statusClass = '';
+
+                if (task.claimedBy) {
+                    if (task.done) {
+                        statusText = `Done by ${task.claimedBy}`;
+                        statusClass = 'done';
+                    } else {
+                        statusText = `Claimed by ${task.claimedBy}`;
+                        statusClass = 'claimed';
+                    }
+                }
+
+                const canClaim = !task.claimedBy || task.done;
+                const canMarkDone = task.claimedBy && !task.done;
+
+                return `
+                    <div class="task-card ${taskClass} ${doneClass}" style="animation-delay: ${index * 0.05}s">
+                        <div class="task-header">
+                            <div class="task-info">
+                                <div class="task-name">
+                                    <span class="task-icon">${task.icon}</span>
+                                    ${task.name}
+                                </div>
+                                <div class="task-status ${statusClass}">${statusText}</div>
+                            </div>
+                            ${task.done ? '<span class="done-badge">✓ Done</span>' : ''}
+                        </div>
+                        <div class="task-actions">
+                            ${task.done ? `
+                                <button class="btn btn-reset" onclick="resetTask(${task.id})">
+                                    ↺ Reset
+                                </button>
+                            ` : `
+                                <button class="btn btn-claim" onclick="claimTask(${task.id})" ${!canClaim ? 'disabled' : ''}>
+                                    ✋ Claim
+                                </button>
+                                <button class="btn btn-done" onclick="markDone(${task.id})" ${!canMarkDone ? 'disabled' : ''}>
+                                    ✓ Done
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Handle Enter key in modal
+        document.getElementById('nameInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                saveName();
+            }
+        });
+
+        // Initialize app
+        init();
+    </script>
+</body>
+</html>
