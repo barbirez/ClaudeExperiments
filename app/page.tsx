@@ -1,9 +1,9 @@
-import InfiniteCanvas from "@/components/InfiniteCanvas";
+import TodoList from "@/components/TodoList";
 
 export default function Home() {
   return (
-    <main className="h-screen w-screen overflow-hidden">
-      <InfiniteCanvas />
+    <main className="min-h-screen">
+      <TodoList />
     </main>
   );
 }
