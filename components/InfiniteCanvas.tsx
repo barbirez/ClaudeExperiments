@@ -348,7 +348,7 @@ export default function InfiniteCanvas() {
         return (
           <Arrow
             {...commonProps}
-            points={element.points}
+            points={element.points || []}
             fill={element.fill}
             pointerLength={10}
             pointerWidth={10}

@@ -1,9 +1,5 @@
-import InfiniteCanvas from "@/components/InfiniteCanvas";
+import TodoApp from "@/components/TodoApp";
 
 export default function Home() {
-  return (
-    <main className="h-screen w-screen overflow-hidden">
-      <InfiniteCanvas />
-    </main>
-  );
+  return <TodoApp />;
 }
