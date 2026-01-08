@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <title>Household Tasks</title>
+    <title>Tarefas de Casa</title>
     <style>
         * {
             margin: 0;
@@ -28,10 +28,6 @@
             --gray-600: #4b5563;
             --gray-700: #374151;
             --gray-800: #1f2937;
-            --mine: #dbeafe;
-            --mine-border: #3b82f6;
-            --partner: #fce7f3;
-            --partner-border: #ec4899;
             --unclaimed: #ffffff;
             --unclaimed-border: #e5e7eb;
         }
@@ -58,31 +54,83 @@
         header h1 {
             font-size: 28px;
             font-weight: 700;
-            margin-bottom: 8px;
+            margin-bottom: 12px;
             text-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
 
-        .user-greeting {
-            font-size: 16px;
+        /* User Selector */
+        .user-selector {
+            background: rgba(255,255,255,0.15);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .user-selector-label {
+            color: white;
+            font-size: 14px;
+            margin-bottom: 10px;
             opacity: 0.9;
         }
 
-        .user-greeting button {
-            background: rgba(255,255,255,0.2);
-            border: 1px solid rgba(255,255,255,0.3);
+        .user-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .user-btn {
+            padding: 10px 16px;
+            border-radius: 25px;
+            border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(255,255,255,0.1);
             color: white;
-            padding: 4px 12px;
-            border-radius: 20px;
             font-size: 14px;
+            font-weight: 500;
             cursor: pointer;
-            margin-left: 8px;
             transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
         }
 
-        .user-greeting button:hover {
-            background: rgba(255,255,255,0.3);
+        .user-btn:hover {
+            background: rgba(255,255,255,0.2);
         }
 
+        .user-btn.active {
+            background: white;
+            color: var(--primary);
+            border-color: white;
+        }
+
+        .user-btn .user-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .user-btn.add-user {
+            border-style: dashed;
+            opacity: 0.8;
+        }
+
+        .user-btn.add-user:hover {
+            opacity: 1;
+        }
+
+        .remove-user {
+            margin-left: 4px;
+            opacity: 0.6;
+            font-size: 16px;
+        }
+
+        .remove-user:hover {
+            opacity: 1;
+        }
+
+        /* Legend */
         .legend {
             display: flex;
             justify-content: center;
@@ -106,16 +154,6 @@
             border-radius: 50%;
         }
 
-        .legend-dot.mine {
-            background: var(--mine);
-            border: 2px solid var(--mine-border);
-        }
-
-        .legend-dot.partner {
-            background: var(--partner);
-            border: 2px solid var(--partner-border);
-        }
-
         .legend-dot.unclaimed {
             background: var(--unclaimed);
             border: 2px solid var(--unclaimed-border);
@@ -134,16 +172,6 @@
             box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
             border-left: 4px solid var(--unclaimed-border);
             transition: all 0.3s ease;
-        }
-
-        .task-card.mine {
-            background: var(--mine);
-            border-left-color: var(--mine-border);
-        }
-
-        .task-card.partner {
-            background: var(--partner);
-            border-left-color: var(--partner-border);
         }
 
         .task-card.done {
@@ -179,10 +207,18 @@
             color: var(--gray-500);
             margin-top: 4px;
             margin-left: 36px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .task-status .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
         }
 
         .task-status.claimed {
-            color: var(--primary);
             font-weight: 500;
         }
 
@@ -348,6 +384,20 @@
             background: rgba(255,255,255,0.3);
         }
 
+        /* No user selected warning */
+        .select-user-prompt {
+            background: rgba(255,255,255,0.95);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            color: var(--gray-600);
+            margin-bottom: 16px;
+        }
+
+        .select-user-prompt strong {
+            color: var(--primary);
+        }
+
         /* Animations */
         @keyframes slideIn {
             from {
@@ -375,71 +425,143 @@
 <body>
     <div class="container">
         <header>
-            <h1>Our Tasks</h1>
-            <div class="user-greeting" id="userGreeting">
-                <span id="greetingText">Welcome!</span>
-                <button onclick="changeName()">Change Name</button>
-            </div>
+            <h1>Nossas Tarefas</h1>
         </header>
 
-        <div class="legend">
-            <div class="legend-item">
-                <div class="legend-dot mine"></div>
-                <span>Your tasks</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-dot partner"></div>
-                <span>Partner's tasks</span>
-            </div>
-            <div class="legend-item">
-                <div class="legend-dot unclaimed"></div>
-                <span>Unclaimed</span>
-            </div>
+        <!-- User Selector -->
+        <div class="user-selector">
+            <div class="user-selector-label">Quem é você?</div>
+            <div class="user-buttons" id="userButtons"></div>
+        </div>
+
+        <!-- Dynamic Legend -->
+        <div class="legend" id="legend"></div>
+
+        <!-- Prompt to select user -->
+        <div class="select-user-prompt" id="selectPrompt" style="display: none;">
+            👆 <strong>Selecione seu nome acima</strong> para pegar tarefas
         </div>
 
         <div class="task-list" id="taskList"></div>
 
         <div class="reset-all-container">
-            <button class="btn-reset-all" onclick="resetAllTasks()">Reset All Tasks</button>
+            <button class="btn-reset-all" onclick="resetAllTasks()">Resetar Todas as Tarefas</button>
         </div>
     </div>
 
-    <!-- Name Modal -->
+    <!-- Add Person Modal -->
     <div class="modal-overlay" id="nameModal">
         <div class="modal">
-            <h2>What's your name?</h2>
-            <input type="text" id="nameInput" placeholder="Enter your name" autocomplete="off">
+            <h2>Adicionar pessoa</h2>
+            <input type="text" id="nameInput" placeholder="Digite o nome" autocomplete="off">
             <div class="modal-actions">
-                <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
-                <button class="btn btn-confirm" onclick="saveName()">Save</button>
+                <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+                <button class="btn btn-confirm" onclick="addPerson()">Adicionar</button>
             </div>
         </div>
     </div>
 
     <script>
-        // Default tasks
+        // Color palette for users
+        const userColors = [
+            { bg: '#dbeafe', border: '#3b82f6', name: 'blue' },
+            { bg: '#fce7f3', border: '#ec4899', name: 'pink' },
+            { bg: '#d1fae5', border: '#10b981', name: 'green' },
+            { bg: '#fef3c7', border: '#f59e0b', name: 'amber' },
+            { bg: '#e0e7ff', border: '#6366f1', name: 'indigo' },
+            { bg: '#ffedd5', border: '#f97316', name: 'orange' },
+            { bg: '#f3e8ff', border: '#a855f7', name: 'purple' },
+            { bg: '#ccfbf1', border: '#14b8a6', name: 'teal' }
+        ];
+
+        // Default tasks (Brazilian Portuguese)
         const defaultTasks = [
-            { id: 1, name: 'Dishes', icon: '🍽️', claimedBy: null, done: false },
-            { id: 2, name: 'Laundry', icon: '👕', claimedBy: null, done: false },
-            { id: 3, name: 'Vacuum', icon: '🧹', claimedBy: null, done: false },
-            { id: 4, name: 'Groceries', icon: '🛒', claimedBy: null, done: false },
-            { id: 5, name: 'Trash', icon: '🗑️', claimedBy: null, done: false },
-            { id: 6, name: 'Clean Bathroom', icon: '🚿', claimedBy: null, done: false }
+            { id: 1, name: 'Louça', icon: '🍽️', claimedBy: null, done: false },
+            { id: 2, name: 'Roupa', icon: '👕', claimedBy: null, done: false },
+            { id: 3, name: 'Aspirar', icon: '🧹', claimedBy: null, done: false },
+            { id: 4, name: 'Compras', icon: '🛒', claimedBy: null, done: false },
+            { id: 5, name: 'Lixo', icon: '🗑️', claimedBy: null, done: false },
+            { id: 6, name: 'Limpar Banheiro', icon: '🚿', claimedBy: null, done: false }
         ];
 
         // State
-        let currentUser = localStorage.getItem('householdTasksUser') || null;
+        let currentUser = localStorage.getItem('householdTasksCurrentUser') || null;
+        let people = JSON.parse(localStorage.getItem('householdTasksPeople')) || [];
         let tasks = JSON.parse(localStorage.getItem('householdTasks')) || [...defaultTasks];
-        let pendingClaimTaskId = null;
 
         // Initialize
         function init() {
-            if (!currentUser) {
-                showModal();
-            } else {
-                updateGreeting();
-            }
+            renderUserButtons();
+            renderLegend();
             renderTasks();
+            updateSelectPrompt();
+        }
+
+        // Get color for a person (by index)
+        function getPersonColor(personName) {
+            const index = people.indexOf(personName);
+            return userColors[index % userColors.length];
+        }
+
+        // User selector functions
+        function renderUserButtons() {
+            const container = document.getElementById('userButtons');
+
+            let html = people.map(person => {
+                const color = getPersonColor(person);
+                const isActive = currentUser === person;
+                return `
+                    <button class="user-btn ${isActive ? 'active' : ''}" onclick="selectUser('${person}')">
+                        <span class="user-color" style="background: ${color.border}"></span>
+                        ${person}
+                        <span class="remove-user" onclick="event.stopPropagation(); removePerson('${person}')">&times;</span>
+                    </button>
+                `;
+            }).join('');
+
+            html += `
+                <button class="user-btn add-user" onclick="showModal()">
+                    + Adicionar
+                </button>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function renderLegend() {
+            const container = document.getElementById('legend');
+
+            let html = people.map(person => {
+                const color = getPersonColor(person);
+                return `
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background: ${color.bg}; border: 2px solid ${color.border}"></div>
+                        <span>${person}</span>
+                    </div>
+                `;
+            }).join('');
+
+            html += `
+                <div class="legend-item">
+                    <div class="legend-dot unclaimed"></div>
+                    <span>Livre</span>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function selectUser(name) {
+            currentUser = name;
+            localStorage.setItem('householdTasksCurrentUser', name);
+            renderUserButtons();
+            renderTasks();
+            updateSelectPrompt();
+        }
+
+        function updateSelectPrompt() {
+            const prompt = document.getElementById('selectPrompt');
+            prompt.style.display = (!currentUser && people.length > 0) ? 'block' : 'none';
         }
 
         // Modal functions
@@ -451,40 +573,59 @@
         function closeModal() {
             document.getElementById('nameModal').classList.remove('active');
             document.getElementById('nameInput').value = '';
-            pendingClaimTaskId = null;
         }
 
-        function saveName() {
+        function addPerson() {
             const name = document.getElementById('nameInput').value.trim();
-            if (name) {
+            if (name && !people.includes(name)) {
+                people.push(name);
+                localStorage.setItem('householdTasksPeople', JSON.stringify(people));
+
+                // Auto-select the new person
                 currentUser = name;
-                localStorage.setItem('householdTasksUser', name);
-                updateGreeting();
+                localStorage.setItem('householdTasksCurrentUser', name);
+
                 closeModal();
-
-                if (pendingClaimTaskId !== null) {
-                    claimTask(pendingClaimTaskId);
-                    pendingClaimTaskId = null;
-                }
-
+                renderUserButtons();
+                renderLegend();
                 renderTasks();
+                updateSelectPrompt();
+            } else if (people.includes(name)) {
+                alert('Esta pessoa já existe!');
             }
         }
 
-        function changeName() {
-            showModal();
-            document.getElementById('nameInput').value = currentUser || '';
-        }
+        function removePerson(name) {
+            if (confirm(`Remover ${name} da casa?`)) {
+                people = people.filter(p => p !== name);
+                localStorage.setItem('householdTasksPeople', JSON.stringify(people));
 
-        function updateGreeting() {
-            document.getElementById('greetingText').textContent = `Hi, ${currentUser}!`;
+                // If removing current user, deselect
+                if (currentUser === name) {
+                    currentUser = null;
+                    localStorage.removeItem('householdTasksCurrentUser');
+                }
+
+                // Unclaim tasks claimed by removed person
+                tasks = tasks.map(task => {
+                    if (task.claimedBy === name) {
+                        return { ...task, claimedBy: null, done: false };
+                    }
+                    return task;
+                });
+                saveTasks();
+
+                renderUserButtons();
+                renderLegend();
+                renderTasks();
+                updateSelectPrompt();
+            }
         }
 
         // Task functions
         function claimTask(taskId) {
             if (!currentUser) {
-                pendingClaimTaskId = taskId;
-                showModal();
+                alert('Por favor, selecione quem você é primeiro!');
                 return;
             }
 
@@ -517,7 +658,7 @@
         }
 
         function resetAllTasks() {
-            if (confirm('Reset all tasks? This will unclaim and unmark all tasks.')) {
+            if (confirm('Resetar todas as tarefas? Isso vai liberar e desmarcar todas.')) {
                 tasks = tasks.map(task => ({
                     ...task,
                     claimedBy: null,
@@ -532,57 +673,65 @@
             localStorage.setItem('householdTasks', JSON.stringify(tasks));
         }
 
-        function getTaskClass(task) {
-            if (!task.claimedBy) return '';
-            if (task.claimedBy === currentUser) return 'mine';
-            return 'partner';
+        function getTaskStyle(task) {
+            if (!task.claimedBy) {
+                return { bg: '#ffffff', border: '#e5e7eb' };
+            }
+            if (people.includes(task.claimedBy)) {
+                return getPersonColor(task.claimedBy);
+            }
+            // Fallback for old data
+            return { bg: '#f3f4f6', border: '#9ca3af' };
         }
 
         function renderTasks() {
             const container = document.getElementById('taskList');
             container.innerHTML = tasks.map((task, index) => {
-                const taskClass = getTaskClass(task);
+                const style = getTaskStyle(task);
                 const doneClass = task.done ? 'done' : '';
 
-                let statusText = 'Unclaimed';
-                let statusClass = '';
+                let statusText = 'Livre';
+                let statusHtml = '';
 
                 if (task.claimedBy) {
+                    const dot = `<span class="status-dot" style="background: ${style.border}"></span>`;
                     if (task.done) {
-                        statusText = `Done by ${task.claimedBy}`;
-                        statusClass = 'done';
+                        statusText = `Feito por ${task.claimedBy}`;
+                        statusHtml = `<div class="task-status done">${dot} ${statusText}</div>`;
                     } else {
-                        statusText = `Claimed by ${task.claimedBy}`;
-                        statusClass = 'claimed';
+                        statusText = `Pego por ${task.claimedBy}`;
+                        statusHtml = `<div class="task-status claimed">${dot} ${statusText}</div>`;
                     }
+                } else {
+                    statusHtml = `<div class="task-status">${statusText}</div>`;
                 }
 
                 const canClaim = !task.claimedBy || task.done;
                 const canMarkDone = task.claimedBy && !task.done;
 
                 return `
-                    <div class="task-card ${taskClass} ${doneClass}" style="animation-delay: ${index * 0.05}s">
+                    <div class="task-card ${doneClass}" style="background: ${style.bg}; border-left-color: ${style.border}; animation-delay: ${index * 0.05}s">
                         <div class="task-header">
                             <div class="task-info">
                                 <div class="task-name">
                                     <span class="task-icon">${task.icon}</span>
                                     ${task.name}
                                 </div>
-                                <div class="task-status ${statusClass}">${statusText}</div>
+                                ${statusHtml}
                             </div>
-                            ${task.done ? '<span class="done-badge">✓ Done</span>' : ''}
+                            ${task.done ? '<span class="done-badge">✓ Feito</span>' : ''}
                         </div>
                         <div class="task-actions">
                             ${task.done ? `
                                 <button class="btn btn-reset" onclick="resetTask(${task.id})">
-                                    ↺ Reset
+                                    ↺ Resetar
                                 </button>
                             ` : `
                                 <button class="btn btn-claim" onclick="claimTask(${task.id})" ${!canClaim ? 'disabled' : ''}>
-                                    ✋ Claim
+                                    ✋ Pegar
                                 </button>
                                 <button class="btn btn-done" onclick="markDone(${task.id})" ${!canMarkDone ? 'disabled' : ''}>
-                                    ✓ Done
+                                    ✓ Feito
                                 </button>
                             `}
                         </div>
@@ -594,7 +743,7 @@
         // Handle Enter key in modal
         document.getElementById('nameInput').addEventListener('keypress', (e) => {
             if (e.key === 'Enter') {
-                saveName();
+                addPerson();
             }
         });
 
