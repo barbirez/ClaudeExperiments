@@ -6,6 +6,10 @@ import { Todo, FilterType } from '@/types/todo';
 
 const STORAGE_KEY = 'todo-app-data';
 
+function generateId(): string {
+  return Date.now().toString(36) + Math.random().toString(36).substring(2);
+}
+
 export default function TodoApp() {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [inputValue, setInputValue] = useState('');
@@ -43,7 +47,7 @@ export default function TodoApp() {
     if (!text) return;
 
     const newTodo: Todo = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       text,
       completed: false,
       createdAt: Date.now(),
